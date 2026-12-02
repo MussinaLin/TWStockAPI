@@ -144,17 +144,19 @@ interface MarketDaily {
 
 ### 4.2 大盤底部 / 頭部訊號（`6118378`）
 
-| 欄位 | 為 `true` 的條件（來自 `market_daily_signal`） |
-|------|------|
-| `sig_bottom` | `sig_bottom` **或** `sig_retail_exit` 任一為 true |
-| `sig_top` | `sig_top` 為 true |
+| 欄位 | 為 `true` 的條件（來自 `market_daily_signal`） | 圖上呈現 |
+|------|------|------|
+| `sig_bottom` | `sig_bottom` **或** `sig_retail_exit` 任一為 true | **買箭頭**（與 alpha pick 相同） |
+| `sig_top` | `sig_top` 為 true | **賣箭頭**（與 alpha sell 相同） |
+
+**為 `true` 的那一天，請在大盤 K 線圖上畫出買 / 賣箭頭，樣式、位置與個股 alpha pick / sell 的買 / 賣箭頭一致**，讓使用者看大盤和看個股時是同一套視覺語言。為 `false` 時不畫。
 
 - 訊號由 TWStockAnalysis 每日批次計算，API 只負責轉出來；前端不需要、也拿不到個別條件。
 - 一定是 `true` / `false`，**不會是 `null`**。
 - 該日如果還沒有訊號資料，兩個欄位都回 `false`。所以 `false` 可能是「沒有訊號」，也可能是「訊號還沒算出來」，前端無法區分。
 - **最新一天可能從 `false` 變成 `true`**：大盤資料和訊號由不同批次寫入，訊號批次還沒跑完時，最新一天會先顯示 `false`，跑完後才更新。如果前端有快取，最新一天不要快取太久。
 - 歷史資料裡，同一天 `sig_bottom` 與 `sig_top` 不會同時為 `true`，但後端沒有保證這件事；畫圖時請兩個都處理，不要用 if / else 二選一。
-- 訊號是稀疏事件（staging 2022-01-03 ~ 2026-11-26 共 1,187 個交易日中，底部 46 天、頭部 119 天），適合在 K 線圖上用標記點呈現，不適合畫成連續線。
+- 訊號是稀疏事件（staging 2022-01-03 ~ 2026-11-26 共 1,187 個交易日中，底部 46 天、頭部 119 天），用箭頭標在當天的 K 棒上，不要畫成連續線。
 
 ---
 
@@ -176,5 +178,5 @@ interface MarketDaily {
 1. `MarketDaily` 型別加上六個新欄位（見 §3.3）。
 2. 四個數值欄位要處理 `null`，不要當成 0。
 3. `day_trade_sell_amount_pct` 顯示百分比時要 × 100。
-4. K 線圖在 `sig_bottom` / `sig_top` 為 `true` 的日期加上標記；兩個可能同時為 `true`。
+4. 大盤 K 線圖：`sig_bottom` 為 `true` 畫**買箭頭**、`sig_top` 為 `true` 畫**賣箭頭**，樣式與個股 alpha pick / sell 的買 / 賣箭頭相同；兩個可能同時為 `true`，此時兩個箭頭都要畫。
 5. **上線過渡期**：後端某個環境還沒部署新版時，回應裡不會有這些欄位（值是 `undefined`）。建議讀取時加上預設值，例如 `m.sig_bottom ?? false`、`m.tw_vix_close ?? null`，避免前端比後端先上線時出錯。各環境的部署狀態請向後端確認。

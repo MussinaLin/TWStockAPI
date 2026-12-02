@@ -225,6 +225,7 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
     "margin_balance": 12000.0,
     "short_balance": 3000.0,
     "short_margin_ratio": 0.25,
+    "margin_maint_ratio": 1.6805,
     "foreign_holding_pct": 72.5,
     "insti_holding_pct": 80.1,
     "vol_ma5": 23000000.0,
@@ -266,12 +267,13 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
 |-------|------|-------------|
 | `price_limit_up` | bool | 是否漲停（`close` = `limit_up`）。無漲跌停資料時回 `false` |
 | `price_limit_down` | bool | 是否跌停（`close` = `limit_down`）。無漲跌停資料時回 `false` |
+| `margin_maint_ratio` | number | 融資維持率（`stock_daily_statistics`），比率，照 DB 原值回傳（`1.6805` = 168.05%），無資料時為 `null` |
 | `foreign_net_{5,10,15,20,30}d_avg` | number | 外資買賣超的 5／10／15／20／30 日平均（張），負數為賣超 |
 | `trust_net_{5,10,15,20,30}d_avg` | number | 投信買賣超的 5／10／15／20／30 日平均（張），負數為賣超 |
 | `kd_k` / `kd_d` | number | KD 指標的 K 值／D 值（`stock_daily_indicators`），無資料時為 `null` |
 | `ma5` / `ma10` / `ma20` | number | 收盤價的 5／10／20 日均線（`stock_daily_statistics`），無資料時為 `null` |
 
-**部署前置：** `/api/daily/:date` 與 `/api/daily/stock/:symbol` 會查詢 `stock_daily_indicators.kd_k`、`kd_d` 與 `stock_daily_statistics.ma5`、`ma10`、`ma20`（由 TWStockAnalysis 新增）。部署前請先用 `information_schema.columns` 確認 PROD 已有這些欄位，缺任何一個，兩支 daily API 都會回 `500`。
+**部署前置：** `/api/daily/:date` 與 `/api/daily/stock/:symbol` 會查詢 `stock_daily_indicators.kd_k`、`kd_d` 與 `stock_daily_statistics.ma5`、`ma10`、`ma20`、`margin_maint_ratio`（由 TWStockAnalysis 新增）。部署前請先用 `information_schema.columns` 確認 PROD 已有這些欄位，缺任何一個，兩支 daily API 都會回 `500`。
 
 #### `GET /api/daily/stock/:symbol`
 
@@ -310,6 +312,7 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
     "margin_balance": 12000.0,
     "short_balance": 3000.0,
     "short_margin_ratio": 0.25,
+    "margin_maint_ratio": 1.6805,
     "vol_ma5": 23000000.0,
     "vol_ma10": 22000000.0,
     "vol_ma20": 21000000.0,

@@ -668,7 +668,15 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
     "tw_vix_close": 26.18,
     "day_trade_sell_amount_pct": 0.2804,
     "sig_bottom": false,
-    "sig_top": true
+    "sig_top": true,
+    "kd_k": 68.52,
+    "kd_d": 61.37,
+    "ma5": 19820.4,
+    "ma10": 19755.1,
+    "ma20": 19640.3,
+    "ma60": 19320.8,
+    "ma120": 18950.2,
+    "ma240": 18420.6
   }
 ]
 ```
@@ -691,7 +699,20 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
 | `sig_bottom` | bool | 底部訊號：`market_daily_signal.sig_bottom` 或 `sig_retail_exit` 任一為 true 即為 `true` |
 | `sig_top` | bool | 頭部訊號：`market_daily_signal.sig_top` |
 
-該日沒有訊號資料時兩欄皆為 `false`，不會是 `null`。`GET /api/market/:date` 回應格式相同。
+該日沒有訊號資料時兩欄皆為 `false`，不會是 `null`。
+
+**Response 欄位（均線 / KD，來自 `market_daily_indicators`）：**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `kd_k` / `kd_d` | number \| null | 加權指數 KD 指標的 K 值／D 值 |
+| `ma5` / `ma10` / `ma20` / `ma60` / `ma120` / `ma240` | number \| null | 加權指數收盤價的 5／10／20／60／120／240 日均線（點） |
+
+上述欄位照 DB 原值回傳。以 `market_daily` 為主 LEFT JOIN `market_daily_indicators`，該日沒有指標資料、或資料天數不足以計算（例如資料起始日附近的長天期均線）時為 `null`。
+
+`GET /api/market/:date` 回應格式相同。
+
+**部署前置：** `/api/market` 與 `/api/market/:date` 會查詢 `market_daily` 的 `txf_foreign_oi_net`、`txf_total_oi_net`、`tw_vix_close`、`day_trade_sell_amount_pct`，`market_daily_signal` 表的 `sig_bottom`、`sig_retail_exit`、`sig_top`，以及 `market_daily_indicators` 表的 `kd_k`、`kd_d`、`ma5`、`ma10`、`ma20`、`ma60`、`ma120`、`ma240`（由 TWStockAnalysis 新增）。部署前請先用 `information_schema.columns` 確認 PROD 已有這些表與欄位，缺任何一個，這兩支 API 都會回 `500`。
 
 #### `GET /api/market/dates`
 
@@ -733,7 +754,15 @@ UPDATE config SET value = 'true', updated_time = now() WHERE key = 'JWT_TOKEN_EN
   "tw_vix_close": 26.18,
   "day_trade_sell_amount_pct": 0.2804,
   "sig_bottom": false,
-  "sig_top": true
+  "sig_top": true,
+  "kd_k": 68.52,
+  "kd_d": 61.37,
+  "ma5": 19820.4,
+  "ma10": 19755.1,
+  "ma20": 19640.3,
+  "ma60": 19320.8,
+  "ma120": 18950.2,
+  "ma240": 18420.6
 }
 ```
 

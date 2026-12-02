@@ -15,17 +15,22 @@ func RegisterMarket(rg *gin.RouterGroup) {
 	g.GET("/:date", getMarketByDate)
 }
 
-// market_daily_signal also has taiex_close, so market_daily columns are
-// qualified with m. (trade_date is shared through USING).
+// market_daily_signal also has taiex_close, and market_daily_indicators shares
+// mtx_retail_ratio with it, so every column is qualified with its table alias
+// (trade_date is shared through USING).
 const marketColumns = `trade_date, m.taiex_open, m.taiex_high, m.taiex_low, m.taiex_close,
 	m.total_volume, m.margin_balance, m.margin_balance_change, m.foreign_net,
 	m.txf_foreign_oi_net, m.txf_total_oi_net, m.tw_vix_close, m.day_trade_sell_amount_pct,
 	COALESCE(s.sig_bottom OR s.sig_retail_exit, false) AS sig_bottom,
-	COALESCE(s.sig_top, false) AS sig_top`
+	COALESCE(s.sig_top, false) AS sig_top,
+	i.kd_k, i.kd_d,
+	i.ma5, i.ma10, i.ma20, i.ma60, i.ma120, i.ma240`
 
-// LEFT JOIN keeps market_daily rows that have no signal row yet; their
-// sig_bottom / sig_top fall back to false.
-const marketFrom = `market_daily m LEFT JOIN market_daily_signal s USING (trade_date)`
+// LEFT JOINs keep market_daily rows that have no signal / indicator row yet;
+// their sig_bottom / sig_top fall back to false and the indicators to null.
+const marketFrom = `market_daily m
+	LEFT JOIN market_daily_signal s USING (trade_date)
+	LEFT JOIN market_daily_indicators i USING (trade_date)`
 
 func listMarketDaily(c *gin.Context) {
 	limit := parseLimit(c, 500, 1500)
